@@ -25,7 +25,10 @@ jobs:
           $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           if ($LASTEXITCODE -ne 0 -or -not $vs) { throw 'Visual Studio C++ tools were not found.' }
           $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
-          cmd.exe /d /s /c ('call "{0}" && build.cmd' -f $vcvars)
+          New-Item -ItemType Directory -Path out -Force | Out-Null
+          Set-Location out
+          $compile = 'cl /nologo /EHsc /std:c++17 /MT /O2 /DNDEBUG /MP /I ..\imgui /LD ..\surface.cpp ..\imgui\imgui.cpp ..\imgui\imgui_draw.cpp ..\imgui\imgui_tables.cpp ..\imgui\imgui_widgets.cpp ..\imgui\backends\imgui_impl_dx11.cpp /link /OUT:JigglePanel.dll d3d11.lib dxgi.lib dcomp.lib d3dcompiler.lib comctl32.lib user32.lib ole32.lib shell32.lib'
+          cmd.exe /d /s /c ('call "{0}" && {1}' -f $vcvars, $compile)
           exit $LASTEXITCODE
 
       - name: Upload DLL
